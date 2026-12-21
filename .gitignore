@@ -1,0 +1,16 @@
+node_modules
+dist
+android/app/build
+android/.gradle
+android/local.properties
+
+.env.local
+.env*.local
+.vercel
+.env*
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

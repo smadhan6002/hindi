@@ -1,0 +1,16 @@
+{
+  "name": "Dasagriva Hindi Institute – Teacher",
+  "short_name": "Dasagriva",
+  "description": "Attendance, class PDFs and invoices for Dasagriva Hindi Institute.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14284b",
+  "theme_color": "#14284b",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
