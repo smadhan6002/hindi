@@ -92,7 +92,7 @@ function Nav({ current, onGo, tuition, studentCount, onLock, onClose }: Props) {
 
       <div className="px-4 pb-6 pb-safe space-y-2 border-t border-ink/5 pt-4">
         <button onClick={() => { onClose?.(); onLock() }} className="w-full h-12 rounded-full bg-ink text-white font-semibold">Lock admin</button>
-        {(!isInstalled || isNative) && <a href={isNative ? 'https://dasagriva-hindi-tuition.vercel.app/' : '/'} target={isNative ? '_blank' : undefined} rel="noreferrer" className="block text-center text-[13px] text-ink/55 py-1 hover:text-ink">View website</a>}
+        {(!isInstalled || isNative) && <a href={isNative ? 'https://www.dasagrivahindiinstitute.online/' : '/'} target={isNative ? '_blank' : undefined} rel="noreferrer" className="block text-center text-[13px] text-ink/55 py-1 hover:text-ink">View website</a>}
       </div>
     </>
   )

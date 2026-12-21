@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dasagriva-hindi-tuition.vercel.app/sitemap.xml
+Sitemap: https://www.dasagrivahindiinstitute.online/sitemap.xml
