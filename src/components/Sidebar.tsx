@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Icon, useBackClose } from './ui'
 import Logo from '../site/Logo'
 import { isInstalled, isNative } from '../native'
+import { useReviews, waitingCount } from '../reviewsAdmin'
 
 export type Tab = 'attendance' | 'invoices' | 'reviews' | 'sections' | 'calendar' | 'students' | 'site' | 'roster' | 'invcfg' | 'slots' | 'levels' | 'types' | 'pdf' | 'general'
 
@@ -21,7 +22,7 @@ const MAIN: Item[] = [
   { id: 'sections', label: 'Class details PDF', hint: 'Online class timings to send', icon: Icon.sections },
   { id: 'calendar', label: 'Calendar', hint: 'Exams and reminders', icon: Icon.calendar },
   { id: 'students', label: 'Students', hint: 'Add or edit', icon: Icon.students },
-  { id: 'reviews', label: 'Reviews', hint: 'Publish, pin, delete', icon: ChatIcon },
+  { id: 'reviews', label: 'Reviews', hint: 'Approve, keep pending, delete', icon: ChatIcon },
   { id: 'site', label: 'Photos & colours', hint: 'Change pictures and colour theme', icon: PencilIcon },
 ]
 const SETTINGS: Item[] = [
@@ -43,6 +44,8 @@ function Nav({ current, onGo, tuition, studentCount, onLock, onClose }: Props) {
   const inSettings = SETTINGS_IDS.includes(current)
   const [open, setOpen] = useState(inSettings)
   const go = (t: Tab) => { onGo(t); onClose?.() }
+  const { list: reviewList } = useReviews()
+  const pendingReviews = waitingCount(reviewList)
 
   const row = (i: Item, small = false) => {
     const on = current === i.id
@@ -52,10 +55,13 @@ function Nav({ current, onGo, tuition, studentCount, onLock, onClose }: Props) {
         <span className={`${small ? 'w-9 h-9' : 'w-11 h-11'} rounded-xl grid place-items-center shrink-0 ${on ? 'bg-ink text-white' : 'bg-mist text-ink'}`}>
           <span className={small ? 'w-4 h-4' : 'w-5 h-5'}>{i.icon}</span>
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className={`block font-semibold leading-tight ${small ? 'text-[14px]' : 'text-[15.5px]'}`}>{i.label}</span>
           <span className="block text-[12px] text-ink/55 truncate">{i.id === 'students' ? `${studentCount} student${studentCount === 1 ? '' : 's'}` : i.hint}</span>
         </span>
+        {i.id === 'reviews' && pendingReviews > 0 && (
+          <span className="shrink-0 min-w-6 h-6 px-2 rounded-full bg-sun text-white text-[12px] font-bold grid place-items-center">{pendingReviews}</span>
+        )}
       </button>
     )
   }

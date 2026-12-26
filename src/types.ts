@@ -6,6 +6,8 @@ export interface Level { id: string; name: string; group: string }
 export interface Student {
   id: string; name: string; phone: string; parentPhone: string
   levelId: string; active: boolean; notes: string
+  address?: string
+  joiningDate?: string
 }
 export interface Slot { id: string; label: string; start: string; end: string }
 export interface Session {

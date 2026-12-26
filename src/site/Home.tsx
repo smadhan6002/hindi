@@ -169,9 +169,32 @@ export default function Home({ content: c, edit }: { content: SiteContent; edit?
   const [scrolled, setScrolled] = useState(false)
   const [prog, setProg] = useState(0)
   const [active, setActive] = useState('')
+  const [reviewFocus, setReviewFocus] = useState(0)
+  const pendingReviewScrollRef = useRef(false)
 
   const rv = usePublicReviews()
   const reviewsOn = !edit && rv.available   // stays hidden until the database has the reviews setup
+
+  const openReviewForm = () => {
+    if (edit) return
+    if (document.getElementById('review-form')) {
+      setReviewFocus((n) => n + 1)
+      return
+    }
+    const sec = document.getElementById('reviews')
+    if (sec) {
+      sec.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+      setReviewFocus((n) => n + 1)
+      return
+    }
+    pendingReviewScrollRef.current = true
+  }
+
+  useEffect(() => {
+    if (!reviewsOn || !pendingReviewScrollRef.current) return
+    pendingReviewScrollRef.current = false
+    setReviewFocus((n) => n + 1)
+  }, [reviewsOn])
   const secNo = (n: number) => String(n + (photos.length || edit ? 1 : 0) + 0).padStart(2, '0')
   const up = <K extends Exclude<keyof SiteContent, 'v'>>(k: K, v: Partial<SiteContent[K]>) => edit?.update((x) => ({ ...x, [k]: { ...x[k], ...v } }))
   /** an editable small label (button text, menu item, number...) */
@@ -210,9 +233,9 @@ export default function Home({ content: c, edit }: { content: SiteContent; edit?
   useEffect(() => {
     if (edit) return
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id) }), { rootMargin: '-45% 0px -50% 0px' })
-    ;['about', 'learning', 'gallery', 'why', 'contact'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
+    ;['about', 'learning', 'gallery', 'why', 'reviews', 'contact'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
-  }, [edit, photos.length])
+  }, [edit, photos.length, reviewsOn])
   const touchX = useRef<number | null>(null)
   // phones: the bottom Call/WhatsApp bar only shows when no other Call/WhatsApp buttons are on screen
   const [showBar, setShowBar] = useState(false)
@@ -332,12 +355,20 @@ export default function Home({ content: c, edit }: { content: SiteContent; edit?
             </div>
           </Reveal>
           <Reveal immediate delay={180}>
-            <div id="hero-cta" className="mt-7 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 max-w-md sm:max-w-none">
+            <div id="hero-cta" className="mt-7 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3.5 max-w-md sm:max-w-none">
               <a href={WA} target="_blank" rel="noopener noreferrer" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-sindoor px-6 text-white text-[15px] font-medium hover:bg-sindoor2 transition-colors">
                 <span className="sm:hidden">{U('whatsappShort')}</span><span className="hidden sm:inline">{U('whatsapp')}</span> <Arrow cls="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </a>
               <a href={TEL} className="inline-flex h-12 items-center justify-center rounded-full bg-sand px-6 text-coal text-[15px] font-medium hover:bg-white transition-colors">
                 <span className="sm:hidden">{U('call')}</span><span className="hidden sm:inline">{U('call')} {phone}</span>
+              </a>
+              <a
+                href={reviewsOn ? '#review-form' : '#reviews'}
+                onClick={(e) => { e.preventDefault(); openReviewForm() }}
+                className="group col-span-2 sm:col-span-1 inline-flex h-12 items-center justify-center gap-2 rounded-full border border-gold/75 bg-coal/80 backdrop-blur-md px-6 text-sand text-[15px] font-medium shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)] hover:bg-gold hover:text-coal hover:border-gold transition-colors"
+              >
+                <Star cls="w-4 h-4 text-gold group-hover:text-coal transition-colors" />
+                <span>Write a Review</span>
               </a>
             </div>
           </Reveal>
@@ -686,14 +717,16 @@ export default function Home({ content: c, edit }: { content: SiteContent; edit?
         <section id="reviews" className="py-14 md:py-20 bg-sand2">
           <div className={WRAP}>
             <Label n={secNo(5)} k="reviews" />
-            <div className="mt-7 md:mt-10 grid lg:grid-cols-12 gap-10 lg:gap-14">
-              <Reveal className="lg:col-span-4 lg:sticky lg:top-28 self-start">
-                <Duo value={c.reviews.title} onChange={(v) => up('reviews', { title: v })} />
-                <T as="p" className="block mt-4 text-[16px] md:text-[17px] leading-relaxed text-coal-soft" value={c.reviews.intro} onChange={(v) => up('reviews', { intro: v })} />
-                <ReviewForm />
-              </Reveal>
-              <Reveal delay={100} className="lg:col-span-8"><ReviewList list={rv.list} /></Reveal>
-            </div>
+            <Reveal className="mt-7 md:mt-10 max-w-2xl">
+              <Duo value={c.reviews.title} onChange={(v) => up('reviews', { title: v })} />
+              <T as="p" className="block mt-4 text-[16px] md:text-[17px] leading-relaxed text-coal-soft" value={c.reviews.intro} onChange={(v) => up('reviews', { intro: v })} />
+            </Reveal>
+            <Reveal delay={80} className="mt-8 md:mt-10">
+              <ReviewList list={rv.list} />
+            </Reveal>
+            <Reveal delay={140} className="mt-10 md:mt-12 max-w-3xl">
+              <ReviewForm focusSignal={reviewFocus} />
+            </Reveal>
           </div>
         </section>
       )}

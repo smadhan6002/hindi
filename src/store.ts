@@ -122,8 +122,8 @@ async function run(op: Op): Promise<string | null> {
   return /wrong_passkey/.test(error.message) ? 'The passkey was changed. Lock the app and enter the new passkey.' : error.message
 }
 
-export async function flush() {
-  if (flushing || queue.length === 0) return
+export async function flush(): Promise<string | null> {
+  if (flushing || queue.length === 0) return null
   flushing = true
   setSync({ state: 'saving', message: '' })
   while (queue.length) {
@@ -132,13 +132,14 @@ export async function flush() {
     if (err) {
       flushing = false
       setSync({ state: 'error', message: err })
-      return
+      return err
     }
     queue.shift()
     saveQueue()
   }
   flushing = false
   setSync({ state: 'idle', message: '' })
+  return null
 }
 
 window.addEventListener('online', () => { void flush() })
@@ -256,6 +257,27 @@ export const actions = {
   },
 
   saveStudent: (s: Student) => putOne('students', s),
+  /** Saves or updates a student directly in Supabase and only updates local cache on success. */
+  saveStudentRemote: async (s: Student): Promise<{ ok: boolean; error?: string }> => {
+    const flushErr = await flush()
+    if (flushErr) return { ok: false, error: flushErr }
+    setSync({ state: 'saving', message: '' })
+    try {
+      const { error } = await supabase.rpc('app_upsert', { p: getPasskey(), tbl: 'students', rows: [{ id: s.id, data: s }] })
+      if (error) {
+        const msg = /wrong_passkey/.test(error.message) ? 'The passkey was changed. Lock the app and enter the new passkey.' : error.message
+        setSync({ state: 'error', message: msg })
+        return { ok: false, error: msg }
+      }
+      commit({ ...data, students: upsert(data.students, s) })
+      setSync({ state: 'idle', message: '' })
+      return { ok: true }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Network error'
+      setSync({ state: 'error', message: msg })
+      return { ok: false, error: msg }
+    }
+  },
   deleteStudent: (id: string) => {
     const touched = data.sessions.filter((x) => x.studentIds.includes(id)).map((x) => ({ ...x, studentIds: x.studentIds.filter((i) => i !== id) }))
     const gone = data.reminders.filter((r) => r.studentId === id).map((r) => r.id)
@@ -268,6 +290,43 @@ export const actions = {
     enqueue({ kind: 'delete', table: 'students', ids: [id] })
     if (touched.length) enqueue({ kind: 'upsert', table: 'sessions', rows: touched.map((t) => ({ id: t.id, data: t })) })
     if (gone.length) enqueue({ kind: 'delete', table: 'reminders', ids: gone })
+  },
+  /** Deletes a single student in Supabase (plus unlinks from sessions/reminders) and updates local state on success. */
+  deleteStudentRemote: async (id: string): Promise<{ ok: boolean; error?: string }> => {
+    const flushErr = await flush()
+    if (flushErr) return { ok: false, error: flushErr }
+    const touched = data.sessions.filter((x) => x.studentIds.includes(id)).map((x) => ({ ...x, studentIds: x.studentIds.filter((i) => i !== id) }))
+    const gone = data.reminders.filter((r) => r.studentId === id).map((r) => r.id)
+    setSync({ state: 'saving', message: '' })
+    try {
+      const p = getPasskey()
+      const { error: delErr } = await supabase.rpc('app_delete', { p, tbl: 'students', ids: [id] })
+      if (delErr) {
+        const msg = /wrong_passkey/.test(delErr.message) ? 'The passkey was changed. Lock the app and enter the new passkey.' : delErr.message
+        setSync({ state: 'error', message: msg })
+        return { ok: false, error: msg }
+      }
+      if (touched.length) {
+        const { error: sesErr } = await supabase.rpc('app_upsert', { p, tbl: 'sessions', rows: touched.map((t) => ({ id: t.id, data: t })) })
+        if (sesErr) { setSync({ state: 'error', message: sesErr.message }); return { ok: false, error: sesErr.message } }
+      }
+      if (gone.length) {
+        const { error: remErr } = await supabase.rpc('app_delete', { p, tbl: 'reminders', ids: gone })
+        if (remErr) { setSync({ state: 'error', message: remErr.message }); return { ok: false, error: remErr.message } }
+      }
+      commit({
+        ...data,
+        students: data.students.filter((s) => s.id !== id),
+        sessions: data.sessions.map((x) => touched.find((t) => t.id === x.id) ?? x),
+        reminders: data.reminders.filter((r) => r.studentId !== id),
+      })
+      setSync({ state: 'idle', message: '' })
+      return { ok: true }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Network error'
+      setSync({ state: 'error', message: msg })
+      return { ok: false, error: msg }
+    }
   },
 
   saveLevel: (l: Level) => putOne('levels', l),
