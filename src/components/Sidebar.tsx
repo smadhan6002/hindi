@@ -18,11 +18,11 @@ const ChatIcon = (
 
 const MAIN: Item[] = [
   { id: 'attendance', label: 'Attendance', hint: 'Daily marks and monthly record', icon: Icon.attend },
+  { id: 'reviews', label: 'Reviews', hint: 'Approve, keep pending, delete', icon: ChatIcon },
   { id: 'invoices', label: 'Invoices', hint: 'Fees, payments, PDF', icon: Icon.pdf },
   { id: 'sections', label: 'Class details PDF', hint: 'Online class timings to send', icon: Icon.sections },
   { id: 'calendar', label: 'Calendar', hint: 'Exams and reminders', icon: Icon.calendar },
   { id: 'students', label: 'Students', hint: 'Add or edit', icon: Icon.students },
-  { id: 'reviews', label: 'Reviews', hint: 'Approve, keep pending, delete', icon: ChatIcon },
   { id: 'site', label: 'Photos & colours', hint: 'Change pictures and colour theme', icon: PencilIcon },
 ]
 const SETTINGS: Item[] = [

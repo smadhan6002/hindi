@@ -51,8 +51,8 @@ export default function Reviews() {
   return (
     <div className="pb-10">
       <Header
-        title="Review Management"
-        hint="All visitor reviews start as Pending. Approve reviews to publish them on the website, keep reviews pending, or delete them safely."
+        title="Reviews"
+        hint="Approve a review to show it on the website."
         right={
           !setup && (
             <button type="button" onClick={() => void refresh()} disabled={reloading}
@@ -73,25 +73,10 @@ export default function Reviews() {
           <p className="text-ink/60 animate-pulse py-10 text-center">Loading reviews…</p>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-2.5 mb-4">
-              <div className="rounded-2xl bg-warn/60 p-3.5">
-                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-warntext">Pending Reviews</p>
-                <p className="text-2xl font-bold text-ink mt-0.5 tabular-nums">{pending}</p>
-              </div>
-              <div className="rounded-2xl bg-good/70 p-3.5">
-                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-goodtext">Approved Reviews</p>
-                <p className="text-2xl font-bold text-ink mt-0.5 tabular-nums">{approved}</p>
-              </div>
-              <div className="rounded-2xl bg-bad/60 p-3.5">
-                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-badtext">Deleted Reviews</p>
-                <p className="text-2xl font-bold text-ink mt-0.5 tabular-nums">{deleted}</p>
-              </div>
-            </div>
-
             <div role="tablist" className="inline-flex rounded-full bg-mist p-1 gap-1 max-w-full overflow-x-auto">
-              {tab('pending', `Pending Reviews (${pending})`)}
-              {tab('approved', `Approved Reviews (${approved})`)}
-              {tab('deleted', `Deleted Reviews (${deleted})`)}
+              {tab('pending', `Pending (${pending})`)}
+              {tab('approved', `Approved (${approved})`)}
+              {tab('deleted', `Deleted (${deleted})`)}
             </div>
 
             {notice && <p className="mt-3 rounded-2xl bg-good px-4 py-2.5 text-[14px] text-goodtext font-medium" role="status">{notice}</p>}
