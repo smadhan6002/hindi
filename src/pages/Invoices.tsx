@@ -32,11 +32,11 @@ function blank(d: Data): Invoice {
   }
 }
 
-export default function Invoices() {
+export default function Invoices({ initialId = '' }: { initialId?: string }) {
   const d = useData()
-  const [mode, setMode] = useState<'list' | 'edit' | 'saved'>('list')
+  const [mode, setMode] = useState<'list' | 'edit' | 'saved'>(initialId ? 'saved' : 'list')
   const [draft, setDraft] = useState<Invoice>(() => blank(d))
-  const [savedId, setSavedId] = useState('')
+  const [savedId, setSavedId] = useState(initialId)
   const open = (inv: Invoice) => { setSavedId(inv.id); setMode('saved') }
   const edit = (inv: Invoice) => { setDraft(structuredClone(inv)); setMode('edit') }
 
@@ -84,7 +84,7 @@ function List({ onNew, onOpen }: { onNew: () => void; onOpen: (inv: Invoice) => 
           <SearchBar value={q} onChange={setQ} placeholder="Search name, number or phone" />
           <Select label="Status" value={status} onChange={setStatus} options={[{ value: '', label: 'All' }, { value: 'Unpaid', label: 'Unpaid' }, { value: 'Part paid', label: 'Part paid' }, { value: 'Paid', label: 'Paid' }]} />
         </div>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           {shown.map((i) => {
             const t = invTotals(i), st = invStatus(i)
             return (

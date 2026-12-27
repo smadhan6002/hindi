@@ -4,7 +4,7 @@ import Logo from '../site/Logo'
 import { isInstalled, isNative } from '../native'
 import { useReviews, waitingCount } from '../reviewsAdmin'
 
-export type Tab = 'attendance' | 'invoices' | 'reviews' | 'sections' | 'calendar' | 'students' | 'site' | 'roster' | 'invcfg' | 'slots' | 'levels' | 'types' | 'pdf' | 'general'
+export type Tab = 'attendance' | 'dashboard' |'invoices' | 'reviews' | 'sections' | 'calendar' | 'students' | 'site' | 'roster' | 'invcfg' | 'slots' | 'levels' | 'types' | 'pdf' | 'general'
 
 interface Item { id: Tab; label: string; hint: string; icon: ReactNode }
 
@@ -16,7 +16,12 @@ const ChatIcon = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14h4" /></svg>
 )
 
+const ChartIcon = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4v16h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></svg>
+)
+
 const MAIN: Item[] = [
+  { id: 'dashboard', label: 'Dashboard', hint: 'Bills, collected and pending', icon: ChartIcon },
   { id: 'attendance', label: 'Attendance', hint: 'Daily marks and monthly record', icon: Icon.attend },
   { id: 'reviews', label: 'Reviews', hint: 'Approve, keep pending, delete', icon: ChatIcon },
   { id: 'invoices', label: 'Invoices', hint: 'Fees, payments, PDF', icon: Icon.pdf },

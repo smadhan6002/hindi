@@ -5,6 +5,7 @@ import TabBar from './components/TabBar'
 import Attendance from './pages/Attendance'
 import Sections from './pages/Sections'
 import Invoices from './pages/Invoices'
+import Dashboard from './pages/Dashboard'
 import InvoiceSettings from './pages/InvoiceSettings'
 import Roster from './pages/Roster'
 import Reviews from './pages/Reviews'
@@ -26,7 +27,11 @@ export default function App({ onLock }: { onLock: () => void }) {
   const [planDate, setPlanDate] = useState(todayKey())
   const [builderKey, setBuilderKey] = useState(0)
 
+  const [openInvoice, setOpenInvoice] = useState('')
+
   const go = (t: Tab) => {
+    setOpenInvoice('')
+    if (t !== tab) document.querySelector('main')?.scrollTo(0, 0)
     if (t === 'sections' && tab !== 'sections') { setPlanDate(todayKey()); setBuilderKey((k) => k + 1) }
     setTab(t)
   }
@@ -69,7 +74,9 @@ export default function App({ onLock }: { onLock: () => void }) {
                 onDone={() => { setPlanDate(todayKey()); setBuilderKey((n) => n + 1) }}
                 onEdit={(k) => { setPlanDate(k); setBuilderKey((n) => n + 1) }}
                 onNew={() => { setPlanDate(todayKey()); setBuilderKey((n) => n + 1) }} />}
-              {tab === 'invoices' && <Invoices />}
+              {tab === 'dashboard' && <Dashboard onInvoices={() => go('invoices')}
+                onOpenInvoice={(id) => { go('invoices'); setOpenInvoice(id) }} />}
+              {tab === 'invoices' && <Invoices initialId={openInvoice} />}
               {tab === 'roster' && <Roster />}
               {tab === 'reviews' && <Reviews />}
               {tab === 'invcfg' && <InvoiceSettings />}
